@@ -1,16 +1,33 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "calendarrepair",
+  "title": "Calendar Repair",
+  "description": "Find duplicate events, correct shifted times and download a repaired ICS calendar with a change report. Your file stays in this tab.",
+  "category": "media",
+  "tags": [
+    "calendar",
+    "ICS",
+    "iCalendar",
+    "iCal",
+    "VEVENT",
+    "duplicate events",
+    "time zones",
+    "time shift",
+    "floating time",
+    "recurring events",
+    "Outlook",
+    "Google Calendar",
+    "Apple Calendar",
+    "import",
+    "repair",
+    "offline"
+  ],
+  "icon": "calendar-days",
+  "url": "/calendarrepair/",
+  "source": "https://github.com/jsdyer/calendarrepair",
   "hosting": "project",
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "detail": "The browser compares events in your ICS file and applies only the repairs you choose."
   }
 }

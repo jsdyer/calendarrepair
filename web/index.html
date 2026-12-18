@@ -1,40 +1,102 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="ocean">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Remove duplicate calendar events and fix ICS time zones · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+  <a class="skip" href="#main">Skip to calendar</a>
+  <div class="mast">
+    <header class="wrap">
+      <a href="https://coolcode.ca/" class="wordmark"><span aria-hidden="true">←</span> CoolCode.ca</a>
+      <a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a>
+    </header>
+    <div class="wrap hero">
+      <div class="title">
+        <h1>{{TITLE}}</h1>
+        <p>{{DESCRIPTION}}</p>
+        {{COMMITMENTS}}
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+      <div id="drop">
+        <svg aria-hidden="true" viewBox="0 0 110 98">
+          <g transform="rotate(9 55 49)" stroke="#062439" stroke-width="2.5" stroke-linejoin="round">
+            <rect x="21" y="13" width="78" height="72" rx="9" fill="#89d1f7"/>
+            <rect x="14" y="18" width="78" height="72" rx="9" fill="#fff8ee"/>
+            <path d="M14 40V27q0-9 9-9h60q9 0 9 9v13Z" fill="#ffaf86"/>
+            <path d="M32 11v15m39-15v15" fill="none" stroke-width="6" stroke-linecap="round"/>
+            <path d="M29 53h8m12 0h8m12 0h8M29 65h8m12 0h8M29 77h8m12 0h8" fill="none" stroke-linecap="round" stroke="#146899" stroke-width="4"/>
+          </g>
+          <circle cx="82" cy="74" r="21" stroke="#062439" stroke-width="2.5" fill="#a4efdb"/>
+          <path d="m73 74 6 6 13-13" stroke="#062439" stroke-linejoin="round" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </svg>
+        <div>
+          <div class="flex"><button class="peach" id="choose">Open ICS file</button><button class="link" id="paste">Paste text</button></div>
+          <p class="small">Or drop a file here <span id="limits"></span></p>
+        </div>
+        <input type="file" id="file" accept=".ics,.ical,text/calendar" hidden>
+      </div>
+    </div>
+  </div>
+  <main id="main" class="wrap">
+    <div id="error" role="alert" hidden></div>
+    <noscript>Enable JavaScript to inspect a calendar locally.</noscript>
+    <section class="work" aria-label="Calendar">
+      <div class="bar">
+        <div class="flex"><span id="label" class="tag">Example</span><h2 id="name">Halifax weekend</h2></div>
+        <div class="flex"><button id="sample" class="link">Load example</button><button id="clear" class="link">Clear</button></div>
+      </div>
+      <div id="empty" hidden><h2>Ready for a calendar</h2><p>Open or paste an ICS file, or try the example. Loading a new calendar replaces the current preview.</p></div>
+      <div id="workspace">
+        <div id="example">Try removing the repeat of <strong>Harbour walk</strong>. Then open <strong>Film club</strong> and assign Halifax time.</div>
+        <div id="summary" class="metrics"></div>
+        <div id="warning" hidden></div>
+        <div class="tools">
+          <div class="flex"><button id="remove" class="ocean">Remove exact copies</button><button id="bulk">Fix times together</button></div>
+          <div class="flex"><input type="search" id="query" placeholder="Find an event" aria-label="Search title, location or UID" autocomplete="off" spellcheck="false">
+          <select id="filter" aria-label="Filter events"><option value="all">All events</option><option value="changed">Changed</option><option value="copies">Exact copies</option><option value="similar">Similar titles</option><option value="floating">Floating times</option><option value="series">Recurring</option><option value="dates">All day</option><option value="alarms">With alarms</option><option value="locked">Protected</option></select></div>
+        </div>
+        <div class="grid captions"><span>Event</span><span>Original time</span><span>Preview</span><span>Action</span></div>
+        <div id="events"></div>
+        <div class="bar" id="pages"><span id="count" role="status"></span><div class="flex"><button id="prev">Previous</button><button id="next">Next</button></div></div>
+        <div class="save">
+          <div><h3 id="status" role="status"></h3><p class="small">Your original stays intact. Import the copy into a new calendar first.</p></div>
+          <div class="flex"><button class="link" id="undo">Reset all</button><button id="report">Report (.json)</button><button class="peach" id="save">Save copy (.ics)</button></div>
+        </div>
+      </div>
     </section>
+    <div class="notes">
+      <details><summary>What counts as a duplicate?</summary><p>Only later copies with identical unfolded event lines are removable. This includes alarms and custom fields. A shared title and start with a different ID gets a review flag. A shared ID can indicate revisions or a recurring series.</p></details>
+      <details><summary>Why are some times protected?</summary><p>All-day end dates are exclusive. Recurring events, exceptions, fixed alarms, embedded or unknown time zones, meetings with participants and ambiguous dates require care in the original calendar. Floating times have no time zone. You can assign them a place or leave them on the local clock.</p></details>
+      <details><summary>Privacy and file limits</summary><p>Only open trusted files. Calendar contents and filenames stay in this tab. Clear or reload to forget them. Your downloads may include sensitive information. Links, attachments, invitations and alarms in the file remain inert here and can still be present in the copy. No invitations are sent.</p><p id="size"></p><p>Supports a single UTF-8 iCalendar. This tool checks the event structure and edits selected fields. Verify unusual calendars in the original app.</p></details>
+    </div>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+  <footer class="wrap"><span>By Jeffrey Dyer · <a href="https://www.rfc-editor.org/rfc/rfc5545.html">iCalendar format ↗</a></span><span><a href="https://coolcode.ca/returnledger/">Return Ledger</a> · <a href="https://coolcode.ca/eventradar/">Event Radar</a> · {{ISSUE_LINK}}</span></footer>
+  <dialog id="pasteBox" aria-labelledby="pasteTitle"><form id="import">
+    <h2 id="pasteTitle">Paste an ICS calendar</h2><label for="text">Include BEGIN:VCALENDAR and END:VCALENDAR.</label>
+    <textarea id="text" spellcheck="false" autocomplete="off" rows="10" required></textarea>
+    <p role="alert" id="pasteError"></p><div class="flex end"><button type="button" id="cancelPaste">Cancel</button><button class="ocean">Preview events</button></div>
+  </form></dialog>
+  <dialog id="editor" aria-labelledby="editTitle"><form id="edit">
+    <h2 id="editTitle"></h2><p id="details" class="meta"></p>
+    <div id="adjust">
+      <label for="mode">Correction</label>
+      <select id="mode"><option value="shift">Shift by minutes</option><option value="zone">Assign a zone to floating times</option></select>
+      <div id="byMinutes"><label for="minutes">Minutes to add or subtract</label><input type="number" id="minutes" min="-10080" max="10080" step="1" value="60">
+      <div id="quick" class="flex"><button type="button" value="-60">−1 hr</button><button type="button" value="-30">−30 min</button><button type="button" value="30">+30 min</button><button type="button" value="60">+1 hr</button></div>
+      <p class="small">Moves the written start and end on their original clocks. A shift of −60 changes 09:30 to 08:30. Local shifts can change the UTC offset across daylight saving transitions. Check reminders before importing.</p></div>
+      <div id="byZone"><label for="zone">Where should the event take place?</label>
+      <input list="zones" id="zone" autocomplete="off" spellcheck="false"><datalist id="zones"></datalist>
+      <p class="small">Interpret the original clock time in this zone using your browser’s time rules. Store the result in UTC. Repeated or missing local times need manual review.</p></div>
+      <p id="scope" class="small"></p>
+    </div>
+    <p role="alert" id="editError"></p><div id="compare" aria-live="polite"></div>
+    <div class="flex end"><button type="button" id="cancelEdit">Cancel</button><button id="apply" class="ocean">Apply to preview</button></div>
+  </form></dialog>
+</body></html>
