@@ -19,22 +19,13 @@
     </header>
     <div class="wrap hero">
       <div class="title">
+        <div class="eyebrow">iCalendar <span>·</span> File workshop</div>
         <h1>{{TITLE}}</h1>
-        <p>{{DESCRIPTION}}</p>
+        <p>Remove duplicate events and fix times in an ICS file. Your calendar stays in this tab.</p>
         {{COMMITMENTS}}
       </div>
+      <div class="planner" aria-hidden="true"></div>
       <div id="drop">
-        <svg aria-hidden="true" viewBox="0 0 110 98">
-          <g transform="rotate(9 55 49)" stroke="#062439" stroke-width="2.5" stroke-linejoin="round">
-            <rect x="21" y="13" width="78" height="72" rx="9" fill="#89d1f7"/>
-            <rect x="14" y="18" width="78" height="72" rx="9" fill="#fff8ee"/>
-            <path d="M14 40V27q0-9 9-9h60q9 0 9 9v13Z" fill="#ffaf86"/>
-            <path d="M32 11v15m39-15v15" fill="none" stroke-width="6" stroke-linecap="round"/>
-            <path d="M29 53h8m12 0h8m12 0h8M29 65h8m12 0h8M29 77h8m12 0h8" fill="none" stroke-linecap="round" stroke="#146899" stroke-width="4"/>
-          </g>
-          <circle cx="82" cy="74" r="21" stroke="#062439" stroke-width="2.5" fill="#a4efdb"/>
-          <path d="m73 74 6 6 13-13" stroke="#062439" stroke-linejoin="round" stroke-width="4" stroke-linecap="round" fill="none"/>
-        </svg>
         <div>
           <div class="flex"><button class="peach" id="choose">Open ICS file</button><button class="link" id="paste">Paste text</button></div>
           <p class="small">Or drop a file here <span id="limits"></span></p>
@@ -54,13 +45,14 @@
       <div id="empty" hidden><h2>Ready for a calendar</h2><p>Open or paste an ICS file, or try the example. Loading a new calendar replaces the current preview.</p></div>
       <div id="workspace">
         <div id="example">Try removing the repeat of <strong>Harbour walk</strong>. Then open <strong>Film club</strong> and assign Halifax time.</div>
-        <div id="summary" class="metrics"></div>
+        <div id="summary" class="metrics" role="group" aria-label="Filter the original events or review changes"></div>
         <div id="warning" hidden></div>
         <div class="tools">
-          <div class="flex"><button id="remove" class="ocean">Remove exact copies</button><button id="bulk">Fix times together</button></div>
+          <div class="flex actions"><button id="remove" class="ocean">Remove exact copies</button><button id="bulk">Fix times together</button><button id="agenda">Review copy</button></div>
           <div class="flex"><input type="search" id="query" placeholder="Find an event" aria-label="Search title, location or UID" autocomplete="off" spellcheck="false">
           <select id="filter" aria-label="Filter events"><option value="all">All events</option><option value="changed">Changed</option><option value="copies">Exact copies</option><option value="similar">Similar titles</option><option value="floating">Floating times</option><option value="series">Recurring</option><option value="dates">All day</option><option value="alarms">With alarms</option><option value="locked">Protected</option></select></div>
         </div>
+        <div id="filtered" hidden><span id="found"></span><button id="resetView" class="link">Clear filters</button></div>
         <div class="grid captions"><span>Event</span><span>Original time</span><span>Preview</span><span>Action</span></div>
         <div id="events"></div>
         <div class="bar" id="pages"><span id="count" role="status"></span><div class="flex"><button id="prev">Previous</button><button id="next">Next</button></div></div>
@@ -78,6 +70,13 @@
     <!-- common-use-links -->
   </main>
   <footer class="wrap"><span>By Jeffrey Dyer · <a href="https://www.rfc-editor.org/rfc/rfc5545.html">iCalendar format ↗</a></span><span><a href="https://coolcode.ca/returnledger/">Return Ledger</a> · <a href="https://coolcode.ca/eventradar/">Event Radar</a> · {{ISSUE_LINK}}</span></footer>
+  <dialog id="agendaBox" aria-labelledby="agendaTitle">
+    <div class="bar"><h2 id="agendaTitle" tabindex="-1">Events in your copy</h2><button id="closeAgenda">Close</button></div>
+    <p id="agendaCount"></p>
+    <p class="small">Grouped by the start dates written in your copy. Times keep their own zones. Each recurring entry appears once. Open a row to return to the original event.</p>
+    <div class="bar"><span role="status" id="agendaPage"></span><div class="flex"><button id="earlier">Previous</button><button id="later">Next</button></div></div>
+    <div id="agendaList"></div>
+  </dialog>
   <dialog id="pasteBox" aria-labelledby="pasteTitle"><form id="import">
     <h2 id="pasteTitle">Paste an ICS calendar</h2><label for="text">Include BEGIN:VCALENDAR and END:VCALENDAR.</label>
     <textarea id="text" spellcheck="false" autocomplete="off" rows="10" required></textarea>

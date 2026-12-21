@@ -1,5 +1,5 @@
 import {config, sample} from './presets.mjs';
-import {adjust, explain, formatDate, parseCalendar, renderCalendar} from './model.mjs';
+import {adjust, agendaEntries, explain, formatDate, parseCalendar, renderCalendar} from './model.mjs';
 
 const $ = id => document.getElementById(id);
 function el(tag, text, cls) {
@@ -29,6 +29,7 @@ let calendar, page=0, name, job=0;
 function reset(input, title, demo=false) {
   ++job;
   const next = input === null ? null : parseCalendar(input);
+  forgetAgenda();
   calendar=next;
   name=title;
   plan.clear();
@@ -39,7 +40,9 @@ function reset(input, title, demo=false) {
   $('label').textContent=demo?'Example':'ICS';
   $('example').hidden=!demo;
   $('name').textContent=title;
+  $('error').textContent='';
   $('error').hidden=true;
+  $('found').textContent='';
   $('sample').hidden=demo;
   $('clear').hidden=!next;
   $('workspace').hidden=!next;
@@ -116,6 +119,8 @@ function editable(e) {
 function row(e, repeated) {
   const change=plan.get(e.id);
   const node=el('div',undefined,'grid'+(change?' changed':''));
+  node.id='event-'+e.id;
+  node.tabIndex=-1;
   const entry=el('div',undefined,'entry'), title=el('div');
   title.append(el('h3',e.title));
   const extra=[e.location,e.alarms?amount(e.alarms,'reminder'):'',e.similar?'Same title and start, different ID':''].filter(Boolean);
@@ -145,12 +150,23 @@ function draw() {
   const all=calendar.events, copies=all.filter(match.copies);
   const repeated=new Set(copies.filter(e=>!plan.has(e.id)).map(e=>e.duplicate));
   const kept=copies.filter(e=>!plan.has(e.id)).length;
-  $('summary').replaceChildren();
-  for (const [n,label] of [[all.length,'Events'],[copies.length,'Exact copies'],[all.filter(match.floating).length,'Floating times'],[all.filter(match.series).length,'Series entries']]) {
-    const cell=el('div',undefined,'metric');
-    const singular = {'Exact copies':'Exact copy','Floating times':'Floating time','Series entries':'Series entry','Events':'Event'};
-    cell.append(el('strong',n.toLocaleString('en-CA')),el('span',n===1?singular[label]:label));
-    $('summary').append(cell);
+  // Counts describe the original file, except for the live changes count.
+  for (const [key,n,label] of [
+    ['all',all.length,'Events'],['copies',copies.length,'Exact copies'],
+    ['floating',all.filter(match.floating).length,'Floating times'],
+    ['series',all.filter(match.series).length,'Series entries'],['changed',plan.size,'Changes']
+  ]) {
+    let cell=$('summary').querySelector('[data-view="'+key+'"]');
+    if (!cell) {
+      cell=el('button',undefined,'metric');
+      cell.dataset.view=key;
+      cell.setAttribute('aria-controls','events');
+      cell.onclick=()=>showGroup(key);
+      $('summary').append(cell);
+    }
+    const singular = {'Exact copies':'Exact copy','Floating times':'Floating time','Series entries':'Series entry','Events':'Event','Changes':'Change'};
+    cell.replaceChildren(el('strong',n.toLocaleString('en-CA')),el('span',n===1?singular[label]:label));
+    cell.setAttribute('aria-pressed',String($('filter').value===key && !$('query').value.trim()));
   }
   $('warning').hidden=!calendar.readOnly;
   if (calendar.readOnly) $('warning').textContent='This is a scheduling message. Preview only. Edit invitations or cancellations in your calendar app.';
@@ -160,6 +176,8 @@ function draw() {
   $('bulk').disabled=!all.some(e=>!e.lock && !e.duplicate && !repeated.has(e.id));
   const q=$('query').value.toLowerCase().trim();
   const visible=all.filter(e=>match[$('filter').value](e)&&(!q||[e.title,e.location,e.uid].some(v=>v?.toLowerCase().includes(q))));
+  $('filtered').hidden=!q && $('filter').value==='all';
+  $('found').textContent=amount(visible.length,'matching event')+' · Bulk actions cover the whole file.';
   const per=config.pageSize;
   page=Math.max(0,Math.min(page,Math.ceil(visible.length/per)-1));
   const start=page*per;
@@ -174,6 +192,69 @@ function draw() {
   $('undo').disabled=!plan.size;
   $('save').textContent='Save copy (.ics)';
 }
+function showGroup(group) {
+  $('query').value='';
+  $('filter').value=group;
+  page=0;
+  draw();
+}
+$('resetView').onclick=()=>{ showGroup('all'); $('query').focus(); };
+
+let agenda=[], sheet=0;
+function forgetAgenda() {
+  agenda=[];
+  for (const k of ['agendaList','agendaCount','agendaPage']) $(k).replaceChildren();
+}
+function returnToEvent(id) {
+  $('agendaBox').close();
+  $('query').value='';
+  $('filter').value='all';
+  page=Math.floor((id-1)/config.pageSize);
+  draw();
+  const row=$('event-'+id);
+  row.focus({preventScroll:true});
+  row.scrollIntoView({block:'center'});
+}
+function showSheet(index) {
+  sheet=index;
+  const first=sheet*config.pageSize, entries=agenda.slice(first,first+config.pageSize);
+  $('agendaPage').textContent=(first+1)+'–'+(first+entries.length)+' of '+agenda.length;
+  $('earlier').hidden=$('later').hidden=agenda.length<=config.pageSize;
+  $('earlier').disabled=!first;
+  $('later').disabled=first+entries.length>=agenda.length;
+  $('agendaList').replaceChildren();
+  let day='';
+  for (const slot of entries) {
+    const {event,changed}=slot;
+    if (day!==slot.day) {
+      day=slot.day;
+      $('agendaList').append(el('h3',day));
+    }
+    const b=el('button');
+    b.append(el('strong','#'+event.id+' · '+event.title));
+    b.append(el('span',interval(slot)+(event.duration?' · Duration '+event.duration:'')));
+    if (changed) b.append(el('span','Previously '+interval(event),'before'));
+    const facts=[event.location,event.series?'Series entry':'',event.alarms?amount(event.alarms,'reminder'):''];
+    if (facts.some(Boolean)) b.append(el('span',facts.filter(Boolean).join(' · '),'small'));
+    b.onclick=()=>returnToEvent(event.id);
+    $('agendaList').append(b);
+  }
+  $('agendaBox').scrollTop=0;
+}
+$('agenda').onclick=()=>{
+  agenda=agendaEntries(calendar,plan);
+  const removed=calendar.events.length-agenda.length;
+  $('agendaTitle').textContent=calendar.readOnly?'Read-only calendar':'Events in your copy';
+  $('agendaCount').textContent=amount(agenda.length,'event')+' · '+removed+' removed · '+amount(plan.size-removed,'time edit');
+  showSheet(0);
+  $('agendaBox').showModal();
+  $('agendaTitle').focus();
+};
+$('earlier').onclick=()=>showSheet(sheet-1);
+$('later').onclick=()=>showSheet(sheet+1);
+$('closeAgenda').onclick=()=>$('agendaBox').close();
+$('agendaBox').onclose=forgetAgenda;
+
 let editing;
 function openEditor(e) {
   editing=e;

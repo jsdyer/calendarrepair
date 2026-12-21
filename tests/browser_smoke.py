@@ -38,6 +38,16 @@ def check(browser, base, width):
     assert "23:30" in page.locator("#compare").inner_text()
     page.locator("#apply").click()
     assert page.locator("#status").inner_text() == "2 changes · 4 events in copy"
+    page.locator('#summary [data-view=changed]').click()
+    assert page.locator('#events .grid').count() == 2
+    page.locator('#agenda').click()
+    assert page.locator('#agendaCount').inner_text() == '4 events · 1 removed · 1 time edit'
+    assert page.locator('#agendaList button').count() == 4
+    film = page.locator('#agendaList button').filter(has_text='Film club')
+    assert '23:30' in film.inner_text() and '19:30' in film.inner_text()
+    film.click()
+    assert page.locator('#event-3').evaluate('row=>document.activeElement===row')
+    assert page.input_value("#filter") == "all"
     page.locator("#filter").select_option("changed")
     assert page.locator("#events .grid").count() == 2
     page.screenshot(path=OUT / f"changes-{width}.png", full_page=True)

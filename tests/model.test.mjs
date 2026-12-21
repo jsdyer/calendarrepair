@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {adjust, fold, parseCalendar, renderCalendar} from '../web/model.mjs';
+import {adjust, agendaEntries, fold, parseCalendar, renderCalendar} from '../web/model.mjs';
 import {sample,config} from '../web/presets.mjs';
 
 const calendar = body => 'BEGIN:VCALENDAR\nVERSION:2.0\n'+body+'\nEND:VCALENDAR';
@@ -80,4 +80,23 @@ test('expand limits without hardcoded sample assumptions',()=>{
   assert.throws(()=>parseCalendar(six,{...config,maxEvents:5}),/Too many/);
   assert.equal(parseCalendar(six,{...config,maxEvents:6}).events.length,6);
   assert.throws(()=>parseCalendar(sample,{...config,byteLimit:512}),/size/);
+});
+
+test('agenda follows edits across midnight, keeps unreadable dates last and leaves file order intact',()=>{
+  const c=parseCalendar(calendar([event(':20270102T001500Z'),event(':20270101T234500Z','','b'),event(':bad','','c')].join('\n')));
+  assert.deepEqual(agendaEntries(c,new Map()).map(r=>r.event.id),[2,1,3]);
+  const plan=new Map([[1,{minutes:-60}]]);
+  const shown=agendaEntries(c,plan);
+  assert.deepEqual(shown.map(r=>r.event.id),[1,2,3]);
+  assert.equal(shown[0].day,shown[1].day);
+  assert.equal(shown[0].start.ms,parseCalendar(renderCalendar(c,plan).ics).events[0].start.ms);
+  assert.equal(c.events[0].start.ms,Date.UTC(2027,0,2,0,15));
+  assert.deepEqual(c.events.map(e=>e.id),[1,2,3]);
+});
+test('agenda omits removals, shows the new time and retains protected entries',()=>{
+  const c=parseCalendar(sample);
+  const shown=agendaEntries(c,new Map([[2,{remove:true}],[3,{zone:'America/Halifax'}]]));
+  assert.deepEqual(shown.map(r=>r.event.id),[1,3,4,5]);
+  assert.equal(shown[1].start.ms,Date.UTC(2027,0,14,23,30));
+  assert.equal(shown[1].end.ms,Date.UTC(2027,0,15,1,45));
 });

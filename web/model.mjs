@@ -250,3 +250,18 @@ export function renderCalendar(calendar, plan) {
   const ics = kept.join('\r\n') + '\r\n';
   return {ics, changes};
 }
+
+// Calendar fields are wall-clock values. Never sort different zones by assuming
+// they all map to the same instant or convert floating dates to the device zone.
+export function agendaEntries(calendar, plan) {
+  const rows = [];
+  for (const event of calendar.events) {
+    const action = plan.get(event.id);
+    if (action?.remove) continue;
+    const {start, end} = action ? adjust(event, action) : event;
+    const day = start ? pretty.format(start.ms) : 'No readable date';
+    rows.push({event, start, end, day, changed:!!action});
+  }
+  return rows.sort((a,b) =>
+    (a.start?.ms ?? Infinity) - (b.start?.ms ?? Infinity) || a.event.id - b.event.id);
+}

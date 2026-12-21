@@ -12,6 +12,10 @@ Open a single UTF-8 ICS file, drop it in the file area or paste the whole calend
 
 **Save copy** downloads a separate ICS with every kept event. **Report** downloads JSON with the input filename and a list of actions, event numbers, titles and original timing fields, plus replacement times where relevant. Both downloads can contain private information. Keep your original. Import the copy into a separate empty test calendar first. Existing IDs are retained. Importing into a calendar that already has those IDs can update or duplicate entries depending on the application.
 
+## Reviewing the copy
+
+Select a count to clear the search and filter the original events, or select Changes for pending edits and removals. Review copy lists all kept entries even when a filter is active. It sorts by the proposed dates and times as written on each clock. Mixed time zones are not converted to a shared instant, and recurring entries are shown without expanding their occurrences. Select an entry to return to its numbered row. The saved file retains its original event order.
+
 ## Decisions and limits
 
 - The parser handles one VCALENDAR at a time. It unfolds continuation lines and compares complete VEVENT blocks including reminders and extensions. An exact match is case- and order-sensitive. The first copy stays. Removing copies requires an explicit action. Restoring a copy also resets any shift on its first copy so the two cannot silently become different events.

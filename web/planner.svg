@@ -1,0 +1,64 @@
+<svg viewBox="0 0 460 256" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <defs>
+    <pattern id="grid" width="26" height="25" patternUnits="userSpaceOnUse">
+      <rect x="2" y="2" width="22" height="21" rx="3" fill="#dedbec"/>
+    </pattern>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.1" fill="#9e5c22" opacity=".45"/>
+    </pattern>
+    <g id="wire" stroke="#281e44" stroke-width="3.5">
+      <circle cy="27" r="7" fill="#281e44"/>
+      <rect x="-5" y="-10" width="10" height="42" rx="5" fill="#fffdf6"/>
+    </g>
+    <g id="tick"><path d="M0-46v6" stroke="#281e44" stroke-width="3" stroke-linecap="round"/></g>
+  </defs>
+  <path d="M24 214q-34-41 19-105t81 9q12 50-47 1T37 90q-19 52 36 86t151 5" stroke="#855125" stroke-width="2" stroke-dasharray="6 6"/>
+  <path fill="url(#dots)" d="M27 159c26-37 39-74 156-105s173-34 237 37 19 136-90 141-262-3-296-31z"/>
+  <g stroke="#281e44" stroke-width="4" stroke-linejoin="round">
+    <path d="M72 202l14-162 219 21 34 113-17 47-139 11z" fill="#4a3475" transform="rotate(-12 200 127)"/>
+    <g transform="translate(92 31) rotate(-7 125 98)">
+      <rect x="-3" y="10" width="244" height="191" rx="12" fill="#494373"/>
+      <rect x="0" y="6" width="244" height="189" rx="12" fill="#aea1ce"/>
+      <rect width="244" height="189" rx="12" fill="#fffef4"/>
+      <path d="M0 46V12Q0 0 12 0H232Q244 0 244 12V46Z" fill="#f96a53"/>
+      <path d="M16 39H228" stroke="#b53840" stroke-width="2"/>
+      <use href="#wire" x="31"/><use href="#wire" x="76"/><use href="#wire" x="122"/><use href="#wire" x="168"/><use href="#wire" x="213"/>
+      <path d="M21 61H98M21 68H76" stroke-width="4" stroke-linecap="round"/>
+      <path fill="url(#grid)" stroke="none" d="M26 75H208V175H26z"/>
+      <g stroke="none" fill="#a29acc">
+        <rect x="28" y="77" width="22" height="21" rx="3"/><rect x="54" y="77" width="22" height="21" rx="3"/>
+        <rect x="184" y="77" width="22" height="21" rx="3"/><rect x="28" y="102" width="22" height="21" rx="3"/>
+      </g>
+      <g stroke="none" fill="#f88b67">
+        <rect x="80" y="102" width="22" height="21" rx="3"/><rect x="106" y="102" width="22" height="21" rx="3"/>
+      </g>
+      <path d="M83 105l15 14m0-14l-15 14" stroke="#7b2f42" stroke-width="3"/>
+      <path d="M111 114l6 5 12-18" stroke-linecap="round" stroke-width="4"/>
+      <path d="M133 95q-30-7-31 17t30 14 8-22q-13-10-27-4" stroke="#dc472e" stroke-linecap="round" stroke-width="3"/>
+      <path d="M159 60h44" stroke="#734c8a" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(349 157) rotate(10)">
+      <path d="M-34 42l-6 25m72-25 6 25" stroke-width="12" stroke-linecap="round"/>
+      <circle cy="3" r="66" fill="#375263"/>
+      <circle r="65" fill="#55c9ae"/>
+      <circle r="54" fill="#fffbeb"/>
+      <use href="#tick"/><use href="#tick" transform="rotate(30)"/><use href="#tick" transform="rotate(60)"/>
+      <use href="#tick" transform="rotate(90)"/><use href="#tick" transform="rotate(120)"/><use href="#tick" transform="rotate(150)"/>
+      <use href="#tick" transform="rotate(180)"/><use href="#tick" transform="rotate(210)"/><use href="#tick" transform="rotate(240)"/>
+      <use href="#tick" transform="rotate(270)"/><use href="#tick" transform="rotate(300)"/><use href="#tick" transform="rotate(330)"/>
+      <path d="M-24-13 0 0l14-32" stroke-width="6" stroke-linecap="round"/>
+      <path d="M-8-6l40 30" stroke="#e94c3a" stroke-linecap="round" stroke-width="3"/>
+      <circle r="6" fill="#ffc957"/>
+    </g>
+    <g transform="translate(63 74) rotate(58)">
+      <path d="M0 0H160L191 10l-31 10H0Q-6 20-6 14V6Q-6 0 0 0Z" fill="#ff805c"/>
+      <path d="M14 0H160V20H14Z" fill="#efae34"/>
+      <path d="M18 6H158" stroke="#ffe795" stroke-width="6"/>
+      <path d="M9 0h14v20H9z" fill="#9290b8"/>
+      <path d="M160 0l31 10-31 10-5-6 5-5-5-5z" fill="#ffe0af" stroke-width="3"/>
+      <path d="M178 6v8l13-4z" fill="#281e44"/>
+    </g>
+  </g>
+  <path d="M35 47h19m-9-10v20M398 60h28m-14-14v28M430 95h15m-7-8v16M226 238h15m-8-8v15" stroke="#332351" stroke-width="4" stroke-linecap="round"/>
+  <path d="M365 31l4 9 10 4-10 4-4 10-4-10-10-4 10-4zM54 193l4 9 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fffdf6"/>
+</svg>
